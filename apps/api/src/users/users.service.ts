@@ -7,6 +7,22 @@ import { UpdateProfileDto } from "./dto/update-profile.dto";
 export class UsersService {
   constructor(private readonly prisma: PrismaService) {}
 
+  async findAllCustomers() {
+    return this.prisma.user.findMany({
+      where: { role: "CUSTOMER" },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        status: true,
+        createdAt: true,
+        _count: { select: { orders: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+  }
+
   async getProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

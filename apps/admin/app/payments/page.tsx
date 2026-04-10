@@ -1,91 +1,52 @@
-import Link from "next/link";
-import { getAdminPayments } from "../../lib/admin-api";
-
-function paymentStatusBadge(status: string) {
-  const s = status.toLowerCase();
-  if (s === "paid") return "status-badge status-paid";
-  if (s === "failed") return "status-badge status-failed";
-  return "status-badge status-pending";
-}
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import { getAdminPayments } from "@/lib/admin-api";
 
 export default async function PaymentsPage() {
-  const { payments, isFallback } = await getAdminPayments();
+  const { payments } = await getAdminPayments();
 
   return (
-    <main className="stack-gap">
-      <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Transactions</p>
-            <h1>Payments</h1>
-            <p className="section-copy">
-              Track provider order IDs, payment verification state, and order
-              linkage for customer transactions.
-            </p>
-            {isFallback ? (
-              <p className="data-note">
-                Showing fallback payment data while admin-authenticated payment
-                reads are staged.
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase">Finance</p>
+        <h1 className="text-2xl font-bold">Payments</h1>
+      </div>
 
-      <section className="stats-grid three-up">
-        <article className="stat-card">
-          <span>Captured Payments</span>
-          <strong>{payments.filter((item) => item.status === "PAID").length}</strong>
-          <p>Verified transactions that updated the order lifecycle successfully.</p>
-        </article>
-        <article className="stat-card">
-          <span>Pending / Failed</span>
-          <strong>
-            {payments.filter((item) => item.status !== "PAID").length}
-          </strong>
-          <p>Transactions that still need customer retry or manual review.</p>
-        </article>
-        <article className="stat-card">
-          <span>Provider</span>
-          <strong>Razorpay</strong>
-          <p>Current payment gateway integration path for the MVP checkout flow.</p>
-        </article>
-      </section>
-
-      <section className="panel">
-        <div className="table-wrap">
-          <table className="data-table">
+      <Card>
+        <CardContent className="p-0">
+          <table className="w-full text-sm">
             <thead>
-              <tr>
-                <th>Order</th>
-                <th>Provider Order</th>
-                <th>Provider Payment</th>
-                <th>Status</th>
-                <th>Amount</th>
-                <th>Action</th>
+              <tr className="border-b border-border text-left">
+                <th className="p-4 font-medium text-muted-foreground">Payment ID</th>
+                <th className="p-4 font-medium text-muted-foreground">Order</th>
+                <th className="p-4 font-medium text-muted-foreground">Provider</th>
+                <th className="p-4 font-medium text-muted-foreground">Amount</th>
+                <th className="p-4 font-medium text-muted-foreground">Status</th>
               </tr>
             </thead>
             <tbody>
               {payments.map((payment) => (
-                <tr key={payment.id}>
-                  <td>{payment.orderNumber}</td>
-                  <td>{payment.providerOrderId}</td>
-                  <td>{payment.providerPaymentId ?? "Not captured"}</td>
-                  <td><span className={paymentStatusBadge(payment.status)}>{payment.status}</span></td>
-                  <td>
-                    {payment.currency} {payment.amount}
+                <tr key={payment.id} className="border-b border-border last:border-0 hover:bg-secondary/30">
+                  <td className="p-4 font-mono text-xs">{payment.id.slice(0, 12)}...</td>
+                  <td className="p-4 text-muted-foreground">#{payment.orderNumber}</td>
+                  <td className="p-4">{payment.provider}</td>
+                  <td className="p-4 font-semibold">
+                    {new Intl.NumberFormat("en-IN", { style: "currency", currency: payment.currency }).format(Number(payment.amount))}
                   </td>
-                  <td>
-                    <Link className="table-link" href={`/payments/${payment.id}`}>
-                      View
-                    </Link>
+                  <td className="p-4">
+                    <Badge variant={payment.status === "PAID" ? "default" : "outline"} className={`text-xs ${payment.status === "PAID" ? "bg-success text-white" : ""}`}>
+                      {payment.status}
+                    </Badge>
                   </td>
                 </tr>
               ))}
+              {payments.length === 0 && (
+                <tr><td colSpan={5} className="p-8 text-center text-muted-foreground">No payments recorded</td></tr>
+              )}
             </tbody>
           </table>
-        </div>
-      </section>
-    </main>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

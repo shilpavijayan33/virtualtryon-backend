@@ -1,97 +1,58 @@
 import Link from "next/link";
-import { getAdminOrders } from "../../lib/admin-api";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { getAdminOrders } from "@/lib/admin-api";
 
-function paymentBadge(status: string) {
-  const s = status.toLowerCase();
-  if (s === "paid") return "status-badge status-paid";
-  if (s === "failed") return "status-badge status-failed";
-  return "status-badge status-pending";
-}
-
-function orderBadge(status: string) {
-  const s = status.toLowerCase();
-  if (s === "completed") return "status-badge status-completed";
-  if (s === "cancelled") return "status-badge status-cancelled";
-  if (s === "processing" || s === "placed") return "status-badge status-processing";
-  return "status-badge";
+function statusVariant(status: string): "default" | "secondary" | "outline" | "destructive" {
+  switch (status) {
+    case "COMPLETED": return "default";
+    case "PROCESSING": case "PAID": return "secondary";
+    case "CANCELLED": return "destructive";
+    default: return "outline";
+  }
 }
 
 export default async function OrdersPage() {
-  const { orders, isFallback } = await getAdminOrders();
+  const { orders } = await getAdminOrders();
 
   return (
-    <main className="stack-gap">
-      <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Fulfillment</p>
-            <h1>Orders</h1>
-            <p className="section-copy">
-              Payment and fulfillment status should eventually sync from the
-              backend order lifecycle.
-            </p>
-            {isFallback ? (
-              <p className="data-note">
-                Showing fallback order data while authenticated admin order reads
-                are staged.
-              </p>
-            ) : null}
-          </div>
-        </div>
-      </section>
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase">Operations</p>
+        <h1 className="text-2xl font-bold">Orders</h1>
+      </div>
 
-      <section className="stats-grid three-up">
-        <article className="stat-card">
-          <span>Active Orders</span>
-          <strong>
-            {orders.filter((order) => order.status !== "Completed").length}
-          </strong>
-          <p>Orders currently in placed or processing states.</p>
-        </article>
-        <article className="stat-card">
-          <span>Failed Payments</span>
-          <strong>{orders.filter((order) => order.payment === "Failed").length}</strong>
-          <p>Transactions that need customer follow-up or retry options.</p>
-        </article>
-        <article className="stat-card">
-          <span>Completed Today</span>
-          <strong>{orders.filter((order) => order.status === "Completed").length}</strong>
-          <p>Successfully closed orders in the latest ops cycle.</p>
-        </article>
-      </section>
-
-      <section className="panel">
-        <div className="table-wrap">
-          <table className="data-table">
+      <Card>
+        <CardContent className="p-0">
+          <table className="w-full text-sm">
             <thead>
-              <tr>
-                <th>Order ID</th>
-                <th>Customer</th>
-                <th>Amount</th>
-                <th>Payment</th>
-                <th>Status</th>
-                <th>Action</th>
+              <tr className="border-b border-border text-left">
+                <th className="p-4 font-medium text-muted-foreground">Order</th>
+                <th className="p-4 font-medium text-muted-foreground">Customer</th>
+                <th className="p-4 font-medium text-muted-foreground">Amount</th>
+                <th className="p-4 font-medium text-muted-foreground">Status</th>
+                <th className="p-4 font-medium text-muted-foreground">Payment</th>
+                <th className="p-4 font-medium text-muted-foreground">Action</th>
               </tr>
             </thead>
             <tbody>
               {orders.map((order) => (
-                <tr key={order.id}>
-                  <td>{order.orderNumber}</td>
-                  <td>{order.customer}</td>
-                  <td>{order.amount}</td>
-                  <td><span className={paymentBadge(order.payment)}>{order.payment}</span></td>
-                  <td><span className={orderBadge(order.status)}>{order.status}</span></td>
-                  <td>
-                    <Link className="table-link" href={`/orders/${order.id}`}>
-                      View
-                    </Link>
-                  </td>
+                <tr key={order.id} className="border-b border-border last:border-0 hover:bg-secondary/30">
+                  <td className="p-4 font-medium">#{order.orderNumber}</td>
+                  <td className="p-4 text-muted-foreground">{order.customer}</td>
+                  <td className="p-4 font-semibold">{order.amount}</td>
+                  <td className="p-4"><Badge variant={statusVariant(order.status)} className="text-xs">{order.status}</Badge></td>
+                  <td className="p-4"><Badge variant={order.payment === "PAID" ? "default" : "outline"} className={`text-xs ${order.payment === "PAID" ? "bg-success text-white" : ""}`}>{order.payment}</Badge></td>
+                  <td className="p-4"><Link href={`/orders/${order.id}`} className="text-accent hover:underline text-sm">View</Link></td>
                 </tr>
               ))}
+              {orders.length === 0 && (
+                <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">No orders yet</td></tr>
+              )}
             </tbody>
           </table>
-        </div>
-      </section>
-    </main>
+        </CardContent>
+      </Card>
+    </div>
   );
 }

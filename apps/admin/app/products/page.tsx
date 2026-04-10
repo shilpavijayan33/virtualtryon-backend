@@ -1,110 +1,82 @@
 import Link from "next/link";
-import { getAdminProducts } from "../../lib/admin-api";
-
-const productChecklist = [
-  { icon: "\u{2795}", label: "Create", text: "Create products with category, price, slug, and SKU." },
-  { icon: "\u{1F50D}", label: "Track", text: "Track which products are safe to expose to try-on users." },
-  { icon: "\u{1F5BC}", label: "Manage", text: "Open any saved product to upload and manage its product images." },
-];
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { getAdminProducts } from "@/lib/admin-api";
 
 function statusClass(status: string) {
-  const s = status.toLowerCase();
-  if (s === "active") return "status-badge status-active";
-  if (s === "draft") return "status-badge status-draft";
-  if (s === "archived" || s === "inactive") return "status-badge status-archived";
-  return "status-badge";
+  switch (status.toLowerCase()) {
+    case "active": return "bg-success text-white";
+    case "draft": return "bg-warning text-white";
+    default: return "bg-muted text-muted-foreground";
+  }
 }
 
 function formatPrice(price: string, currency: string) {
-  const amount = Number(price);
-
-  if (Number.isNaN(amount)) {
-    return `${currency} ${price}`;
-  }
-
   return new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency,
     maximumFractionDigits: 0,
-  }).format(amount);
+  }).format(Number(price));
 }
 
 export default async function ProductsPage() {
   const { products, isFallback } = await getAdminProducts();
 
   return (
-    <main className="stack-gap">
-      <section className="panel">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Catalog Control</p>
-            <h1>Products</h1>
-            <p className="section-copy">
-              This screen is structured around the new admin product APIs and is
-              ready to be wired to live backend data next.
-            </p>
-            {isFallback ? (
-              <p className="data-note">
-                Showing fallback data because the admin product endpoint is not
-                available yet.
-              </p>
-            ) : null}
-          </div>
-          <Link className="primary-action link-action" href="/products/new">
-            Create product
-          </Link>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground tracking-[0.2em] uppercase">Catalog Control</p>
+          <h1 className="text-2xl font-bold">Products</h1>
+          {isFallback && <p className="text-xs text-warning mt-1">Showing fallback data — API may be unavailable</p>}
         </div>
-      </section>
+        <Link href="/products/new">
+          <Button className="bg-accent text-accent-foreground hover:bg-accent/90">
+            + Curate New Product
+          </Button>
+        </Link>
+      </div>
 
-      <section className="stats-grid three-up">
-        {productChecklist.map((item) => (
-          <article className="stat-card" key={item.label}>
-            <span>{item.icon} {item.label}</span>
-            <strong>Ready</strong>
-            <p>{item.text}</p>
-          </article>
-        ))}
-      </section>
-
-      <section className="panel">
-        <div className="table-wrap">
-          <table className="data-table">
+      <Card>
+        <CardContent className="p-0">
+          <table className="w-full text-sm">
             <thead>
-              <tr>
-                <th>Preview</th>
-                <th>Name</th>
-                <th>SKU</th>
-                <th>Category</th>
-                <th>Price</th>
-                <th>Status</th>
-                <th>Try-On</th>
-                <th>Images</th>
-                <th>Action</th>
+              <tr className="border-b border-border text-left">
+                <th className="p-4 font-medium text-muted-foreground">Preview</th>
+                <th className="p-4 font-medium text-muted-foreground">Name</th>
+                <th className="p-4 font-medium text-muted-foreground">SKU</th>
+                <th className="p-4 font-medium text-muted-foreground">Category</th>
+                <th className="p-4 font-medium text-muted-foreground">Price</th>
+                <th className="p-4 font-medium text-muted-foreground">Status</th>
+                <th className="p-4 font-medium text-muted-foreground">Try-On</th>
+                <th className="p-4 font-medium text-muted-foreground">Action</th>
               </tr>
             </thead>
             <tbody>
               {products.map((product) => (
-                <tr key={product.id}>
-                  <td>
+                <tr key={product.id} className="border-b border-border last:border-0 hover:bg-secondary/30">
+                  <td className="p-4">
                     {product.images?.[0] ? (
-                      <img
-                        alt={`${product.name} preview`}
-                        className="table-thumbnail"
-                        src={product.images[0].storageUrl}
-                      />
+                      <img src={product.images[0].storageUrl} alt={product.name} className="h-10 w-10 rounded object-cover" />
                     ) : (
-                      <span className="table-muted">No image</span>
+                      <span className="text-muted-foreground text-xs">No image</span>
                     )}
                   </td>
-                  <td>{product.name}</td>
-                  <td>{product.sku}</td>
-                  <td>{product.category.name}</td>
-                  <td>{formatPrice(product.price, product.currency)}</td>
-                  <td><span className={statusClass(product.status)}>{product.status}</span></td>
-                  <td><span className={product.tryOnEnabled ? "status-badge status-enabled" : "status-badge status-disabled"}>{product.tryOnEnabled ? "Enabled" : "Disabled"}</span></td>
-                  <td>{product.images?.length ?? 0}</td>
-                  <td>
-                    <Link className="table-link" href={`/products/${product.id}`}>
+                  <td className="p-4 font-medium">{product.name}</td>
+                  <td className="p-4 text-muted-foreground">{product.sku}</td>
+                  <td className="p-4 text-muted-foreground">{product.category.name}</td>
+                  <td className="p-4 font-semibold">{formatPrice(product.price, product.currency)}</td>
+                  <td className="p-4">
+                    <Badge className={`text-xs ${statusClass(product.status)}`}>{product.status}</Badge>
+                  </td>
+                  <td className="p-4">
+                    <Badge variant={product.tryOnEnabled ? "default" : "outline"} className={`text-xs ${product.tryOnEnabled ? "bg-success text-white" : ""}`}>
+                      {product.tryOnEnabled ? "Enabled" : "Disabled"}
+                    </Badge>
+                  </td>
+                  <td className="p-4">
+                    <Link href={`/products/${product.id}`} className="text-accent hover:underline text-sm">
                       Manage
                     </Link>
                   </td>
@@ -112,8 +84,8 @@ export default async function ProductsPage() {
               ))}
             </tbody>
           </table>
-        </div>
-      </section>
-    </main>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
