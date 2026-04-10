@@ -31,14 +31,14 @@ export default async function TryOnPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Total Requests</p>
-            <p className="text-2xl font-bold">{stats.total}</p>
+            <p className="text-sm text-muted-foreground">Completed</p>
+            <p className="text-2xl font-bold text-success">{stats.completed}</p>
           </CardContent>
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-muted-foreground">Success Rate</p>
-            <p className="text-2xl font-bold text-success">{stats.completionRate}%</p>
+            <p className="text-sm text-muted-foreground">Processing</p>
+            <p className="text-2xl font-bold">{stats.processing}</p>
           </CardContent>
         </Card>
         <Card>
@@ -50,7 +50,7 @@ export default async function TryOnPage() {
         <Card>
           <CardContent className="p-4">
             <p className="text-sm text-muted-foreground">Avg Time</p>
-            <p className="text-2xl font-bold">{(stats.avgProcessingTimeMs / 1000).toFixed(1)}s</p>
+            <p className="text-2xl font-bold">{stats.averageProcessingTimeMs ? `${(stats.averageProcessingTimeMs / 1000).toFixed(1)}s` : "—"}</p>
           </CardContent>
         </Card>
       </div>
