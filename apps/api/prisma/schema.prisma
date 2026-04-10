@@ -67,6 +67,7 @@ model User {
   carts        Cart[]
   tryOnRequests TryOnRequest[]
   orders       Order[]
+  reviews        Review[]
 }
 
 model UserProfile {
@@ -118,8 +119,14 @@ model Product {
   category      Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   images        ProductImage[]
   cartItems     CartItem[]
+  stockQuantity     Int      @default(0)
+  lowStockThreshold Int      @default(5)
+  averageRating     Float    @default(0)
+  reviewCount       Int      @default(0)
   tryOnRequests TryOnRequest[]
   orderItems    OrderItem[]
+  reviews     Review[]
+  collections CollectionProduct[]
 }
 
 model ProductImage {
@@ -241,4 +248,49 @@ model Payment {
   order             Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
+}
+
+model Review {
+  id         String   @id @default(cuid())
+  userId     String
+  productId  String
+  rating     Int
+  title      String?
+  body       String
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id])
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@index([userId])
+}
+
+model Collection {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?
+  imageUrl     String?
+  displayOrder Int      @default(0)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  products CollectionProduct[]
+}
+
+model CollectionProduct {
+  id           String @id @default(cuid())
+  collectionId String
+  productId    String
+  displayOrder Int    @default(0)
+
+  collection Collection @relation(fields: [collectionId], references: [id], onDelete: Cascade)
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([collectionId, productId])
 }
