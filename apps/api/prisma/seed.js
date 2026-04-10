@@ -35,6 +35,7 @@ const products = [
     currency: "INR",
     status: ProductStatus.ACTIVE,
     tryOnEnabled: true,
+    stockQuantity: 42,
     images: [
       {
         storageUrl: `${webBaseUrl}/catalog/linen-summer-blazer.svg`,
@@ -327,6 +328,8 @@ async function upsertProducts() {
         currency: product.currency,
         status: product.status,
         tryOnEnabled: product.tryOnEnabled,
+        stockQuantity: product.stockQuantity ?? 30,
+        lowStockThreshold: 5,
       },
       create: {
         categoryId: category.id,
@@ -338,6 +341,8 @@ async function upsertProducts() {
         currency: product.currency,
         status: product.status,
         tryOnEnabled: product.tryOnEnabled,
+        stockQuantity: product.stockQuantity ?? 30,
+        lowStockThreshold: 5,
       },
     });
 
@@ -360,10 +365,101 @@ async function upsertProducts() {
   }
 }
 
+async function seedCollections() {
+  const collections = [
+    { name: "The New Silhouette", slug: "the-new-silhouette", description: "Discover the latest in modern fashion", displayOrder: 1, isActive: true },
+    { name: "Essential Blue", slug: "essential-blue", description: "Timeless blue pieces for every wardrobe", displayOrder: 2, isActive: true },
+    { name: "Virtual Archive", slug: "virtual-archive", description: "Curated digital fashion experiences", displayOrder: 3, isActive: true },
+    { name: "The Edit", slug: "the-edit", description: "Hand-picked selections by our curators", displayOrder: 4, isActive: true },
+  ];
+
+  const allProducts = await prisma.product.findMany({ orderBy: { createdAt: "asc" } });
+
+  for (let i = 0; i < collections.length; i++) {
+    const col = collections[i];
+    const collection = await prisma.collection.upsert({
+      where: { slug: col.slug },
+      update: { name: col.name, description: col.description, displayOrder: col.displayOrder, isActive: col.isActive },
+      create: col,
+    });
+
+    // Assign 3 products to each collection (rotating through available products)
+    const productSlice = allProducts.slice(i * 3, i * 3 + 3);
+    for (const product of productSlice) {
+      await prisma.collectionProduct.upsert({
+        where: { collectionId_productId: { collectionId: collection.id, productId: product.id } },
+        update: {},
+        create: { collectionId: collection.id, productId: product.id, displayOrder: 0 },
+      });
+    }
+  }
+}
+
+async function seedReviews() {
+  // Create a sample customer for reviews
+  const customerEmail = "demo-customer@virtualtryon.local";
+  const passwordHash = await bcrypt.hash("DemoPassword123!", 10);
+
+  const customer = await prisma.user.upsert({
+    where: { email: customerEmail },
+    update: {},
+    create: {
+      fullName: "Aria Fontaine",
+      email: customerEmail,
+      passwordHash,
+      role: UserRole.CUSTOMER,
+      status: UserStatus.ACTIVE,
+    },
+  });
+
+  const allProducts = await prisma.product.findMany({ take: 5 });
+
+  const reviews = [
+    { rating: 5, title: "Absolutely stunning", body: "The quality exceeded my expectations. Perfect fit and beautiful fabric." },
+    { rating: 4, title: "Great purchase", body: "Very happy with this piece. The color is exactly as shown in the photos." },
+    { rating: 5, title: "Love it!", body: "This has become my favorite item. The try-on feature helped me choose perfectly." },
+    { rating: 4, title: "Impressive quality", body: "Well-crafted and elegant. Shipping was fast and packaging was premium." },
+    { rating: 3, title: "Good but sizing runs small", body: "Beautiful item but runs a bit small. Would recommend sizing up for comfort." },
+  ];
+
+  for (let i = 0; i < Math.min(allProducts.length, reviews.length); i++) {
+    const existing = await prisma.review.findUnique({
+      where: { userId_productId: { userId: customer.id, productId: allProducts[i].id } },
+    });
+
+    if (!existing) {
+      await prisma.review.create({
+        data: {
+          userId: customer.id,
+          productId: allProducts[i].id,
+          ...reviews[i],
+          isVerified: true,
+        },
+      });
+
+      // Recalculate product rating
+      const agg = await prisma.review.aggregate({
+        where: { productId: allProducts[i].id },
+        _avg: { rating: true },
+        _count: { rating: true },
+      });
+      await prisma.product.update({
+        where: { id: allProducts[i].id },
+        data: {
+          averageRating: agg._avg.rating ?? 0,
+          reviewCount: agg._count.rating,
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   const adminUser = await upsertAdminUser();
   await upsertCategories();
   await upsertProducts();
+  await seedCollections();
+  await seedReviews();
 
   console.log("Seed completed successfully.");
   console.log(`Admin email: ${adminUser.email}`);

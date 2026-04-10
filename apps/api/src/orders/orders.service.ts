@@ -88,6 +88,16 @@ export class OrdersService {
         },
       });
 
+      // Decrement stock for each ordered item
+      for (const item of cart.items) {
+        await tx.product.update({
+          where: { id: item.product.id },
+          data: {
+            stockQuantity: { decrement: item.quantity },
+          },
+        });
+      }
+
       await tx.cart.update({
         where: { id: cart.id },
         data: {

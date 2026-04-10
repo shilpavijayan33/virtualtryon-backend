@@ -121,6 +121,8 @@ export class ProductsService {
         currency: dto.currency ?? "INR",
         status: dto.status ? this.parseStatus(dto.status) : ProductStatus.DRAFT,
         tryOnEnabled: dto.tryOnEnabled ?? true,
+        stockQuantity: dto.stockQuantity ?? 0,
+        lowStockThreshold: dto.lowStockThreshold ?? 5,
       },
       include: {
         category: true,
@@ -156,6 +158,8 @@ export class ProductsService {
         currency: dto.currency,
         status: dto.status ? this.parseStatus(dto.status) : undefined,
         tryOnEnabled: dto.tryOnEnabled,
+        stockQuantity: dto.stockQuantity,
+        lowStockThreshold: dto.lowStockThreshold,
       },
       include: {
         category: true,

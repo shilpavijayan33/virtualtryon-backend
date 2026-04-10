@@ -1,5 +1,6 @@
 import {
   IsBoolean,
+  IsInt,
   IsOptional,
   IsString,
   MinLength,
@@ -46,4 +47,12 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   tryOnEnabled?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  stockQuantity?: number;
+
+  @IsOptional()
+  @IsInt()
+  lowStockThreshold?: number;
 }
