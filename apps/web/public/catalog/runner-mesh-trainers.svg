@@ -1,0 +1,11 @@
+<svg width="720" height="900" viewBox="0 0 720 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="900" rx="48" fill="#EEF4F1"/>
+  <rect x="94" y="72" width="532" height="756" rx="36" fill="#FCFEFD"/>
+  <path d="M174 520H520C553 520 584 534 604 558L620 578C626 586 620 598 608 598H190C160 598 136 574 136 544C136 531 149 520 174 520Z" fill="#B4CEC0"/>
+  <path d="M218 482H362L424 520H186C177 520 168 522 160 526V518C160 497 180 482 218 482Z" fill="#FFFFFF"/>
+  <path d="M350 500H448L520 536" stroke="#4A6D5A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M234 546H424" stroke="#6E897A" stroke-width="8" stroke-linecap="round" stroke-dasharray="18 18"/>
+  <path d="M192 598H608" stroke="#446654" stroke-width="10" stroke-linecap="round"/>
+  <text x="120" y="120" fill="#67806F" font-family="Arial, sans-serif" font-size="26" letter-spacing="3">SPORT LINE</text>
+  <text x="120" y="160" fill="#18221C" font-family="Arial, sans-serif" font-size="48" font-weight="700">Runner Mesh Trainers</text>
+</svg>

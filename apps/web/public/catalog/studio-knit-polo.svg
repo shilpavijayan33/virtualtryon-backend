@@ -1,0 +1,11 @@
+<svg width="720" height="900" viewBox="0 0 720 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="900" rx="48" fill="#F7EFEF"/>
+  <rect x="94" y="72" width="532" height="756" rx="36" fill="#FFFDFC"/>
+  <path d="M259 194L320 156H400L461 194L500 315L436 348V722H284V348L220 315L259 194Z" fill="#B9635C"/>
+  <path d="M320 156L360 248L400 156H320Z" fill="#F5DDD9"/>
+  <path d="M326 286H394" stroke="#7C332E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M326 340H394" stroke="#7C332E" stroke-width="8" stroke-linecap="round"/>
+  <path d="M326 394H394" stroke="#7C332E" stroke-width="8" stroke-linecap="round"/>
+  <text x="120" y="120" fill="#97554F" font-family="Arial, sans-serif" font-size="26" letter-spacing="3">BESTSELLER</text>
+  <text x="120" y="160" fill="#281514" font-family="Arial, sans-serif" font-size="48" font-weight="700">Studio Knit Polo</text>
+</svg>

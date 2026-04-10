@@ -1,0 +1,13 @@
+<svg width="720" height="900" viewBox="0 0 720 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="900" rx="48" fill="#F4F0E8"/>
+  <rect x="94" y="72" width="532" height="756" rx="36" fill="#FFFEFC"/>
+  <rect x="183" y="312" width="145" height="118" rx="34" fill="#1F2025"/>
+  <rect x="392" y="312" width="145" height="118" rx="34" fill="#1F2025"/>
+  <rect x="206" y="334" width="99" height="74" rx="24" fill="#695D4B"/>
+  <rect x="415" y="334" width="99" height="74" rx="24" fill="#695D4B"/>
+  <path d="M328 360H392" stroke="#1F2025" stroke-width="18" stroke-linecap="round"/>
+  <path d="M183 350L130 328" stroke="#1F2025" stroke-width="12" stroke-linecap="round"/>
+  <path d="M537 350L590 328" stroke="#1F2025" stroke-width="12" stroke-linecap="round"/>
+  <text x="120" y="120" fill="#80725D" font-family="Arial, sans-serif" font-size="26" letter-spacing="3">ACCESSORIES</text>
+  <text x="120" y="160" fill="#1A1816" font-family="Arial, sans-serif" font-size="48" font-weight="700">Contour Frame Sunglasses</text>
+</svg>

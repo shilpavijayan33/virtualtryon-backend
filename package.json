@@ -1,0 +1,33 @@
+{
+  "name": "virtual-tryon-platform",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "npm@11.2.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --parallel",
+    "dev:web": "npm run dev --workspace=@apps/web",
+    "dev:admin": "npm run dev --workspace=@apps/admin",
+    "dev:api": "npm run dev --workspace=@apps/api",
+    "setup:python-tryon": "bash apps/python-tryon/scripts/setup_venv.sh",
+    "dev:python-tryon": "bash apps/python-tryon/scripts/run_service.sh",
+    "check:python-tryon": "python3 apps/python-tryon/scripts/check_health.py",
+    "infra:up": "docker compose -f docker-compose.dev.yml up -d",
+    "infra:down": "docker compose -f docker-compose.dev.yml down",
+    "infra:logs": "docker compose -f docker-compose.dev.yml logs -f",
+    "stack:up": "docker compose -f docker-compose.stack.yml up --build",
+    "stack:down": "docker compose -f docker-compose.stack.yml down",
+    "db:push": "npm run db:push --workspace=@apps/api",
+    "db:seed": "npm run db:seed --workspace=@apps/api",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "format": "turbo run format"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  }
+}

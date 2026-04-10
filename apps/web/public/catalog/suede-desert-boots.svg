@@ -1,0 +1,10 @@
+<svg width="720" height="900" viewBox="0 0 720 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="900" rx="48" fill="#F4EEE8"/>
+  <rect x="94" y="72" width="532" height="756" rx="36" fill="#FFFDFC"/>
+  <path d="M234 420H438L522 506L586 530C603 536 614 553 614 572V588C614 595 608 600 601 600H208C168 600 136 568 136 528V520C136 484 165 456 234 420Z" fill="#B58762"/>
+  <path d="M264 404H424L490 478" stroke="#8C6243" stroke-width="12" stroke-linecap="round"/>
+  <path d="M282 454H398" stroke="#8C6243" stroke-width="8" stroke-linecap="round" stroke-dasharray="14 14"/>
+  <path d="M208 600H601" stroke="#5D4431" stroke-width="10" stroke-linecap="round"/>
+  <text x="120" y="120" fill="#8C725E" font-family="Arial, sans-serif" font-size="26" letter-spacing="3">FOOTWEAR</text>
+  <text x="120" y="160" fill="#241B16" font-family="Arial, sans-serif" font-size="48" font-weight="700">Suede Desert Boots</text>
+</svg>

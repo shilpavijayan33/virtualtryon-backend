@@ -1,0 +1,11 @@
+<svg width="720" height="900" viewBox="0 0 720 900" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="720" height="900" rx="48" fill="#F4F6FB"/>
+  <rect x="94" y="72" width="532" height="756" rx="36" fill="#FFFFFF"/>
+  <path d="M257 196L322 156H398L463 196L508 326L436 358V724H284V358L212 326L257 196Z" fill="#F5F7FB"/>
+  <path d="M322 156L360 248L398 156H322Z" fill="#DCE4F3"/>
+  <path d="M324 304H396" stroke="#C7D2E6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M324 360H396" stroke="#C7D2E6" stroke-width="8" stroke-linecap="round"/>
+  <path d="M324 416H396" stroke="#C7D2E6" stroke-width="8" stroke-linecap="round"/>
+  <text x="120" y="120" fill="#75839E" font-family="Arial, sans-serif" font-size="26" letter-spacing="3">ESSENTIALS</text>
+  <text x="120" y="160" fill="#18202E" font-family="Arial, sans-serif" font-size="48" font-weight="700">Tailored Poplin Shirt</text>
+</svg>

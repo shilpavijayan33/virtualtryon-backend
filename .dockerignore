@@ -1,0 +1,17 @@
+node_modules
+.turbo
+.git
+.gitignore
+coverage
+dist
+.next
+*.log
+apps/web/.next
+apps/admin/.next
+apps/api/dist
+apps/python-tryon/__pycache__
+apps/python-tryon/app/__pycache__
+apps/python-tryon/app/providers/__pycache__
+apps/python-tryon/app/utils/__pycache__
+apps/python-tryon/.env.local
+.env
