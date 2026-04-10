@@ -1,38 +1,39 @@
 "use client";
 
 import { useState } from "react";
-import type { StorefrontProduct } from "../lib/storefront-api";
-import { addToStoredCart } from "../lib/cart-storage";
+import { Button } from "@/components/ui/button";
+import { addToStoredCart } from "@/lib/cart-storage";
 
-type AddToCartButtonProps = {
-  product: StorefrontProduct;
+type Product = {
+  id: string;
+  name: string;
+  slug: string;
+  price: string;
+  currency: string;
 };
 
-export function AddToCartButton({ product }: AddToCartButtonProps) {
+export function AddToCartButton({ product }: { product: Product }) {
   const [added, setAdded] = useState(false);
 
+  function handleAdd() {
+    addToStoredCart({
+      productId: product.id,
+      name: product.name,
+      slug: product.slug,
+      quantity: 1,
+      price: product.price,
+      currency: product.currency,
+    });
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
+  }
+
   return (
-    <button
-      className="cta-button"
-      onClick={() => {
-        addToStoredCart({
-          productId: product.id,
-          name: product.name,
-          slug: product.slug,
-          quantity: 1,
-          price: product.price,
-          currency: product.currency,
-        });
-        setAdded(true);
-        window.setTimeout(() => setAdded(false), 1600);
-      }}
-      style={added ? {
-        background: '#2d7a4f',
-        boxShadow: '0 2px 8px rgba(45, 122, 79, 0.25)',
-      } : undefined}
-      type="button"
+    <Button
+      onClick={handleAdd}
+      className="bg-foreground text-primary-foreground hover:bg-foreground/90 px-8 py-6 text-sm tracking-wider uppercase"
     >
-      {added ? "Added to cart" : "Add to cart"}
-    </button>
+      {added ? "Added to Cart" : "Add to Cart"}
+    </Button>
   );
 }

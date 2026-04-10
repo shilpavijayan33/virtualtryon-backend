@@ -1,69 +1,99 @@
 import Link from "next/link";
-import { getCustomerOrders } from "../../lib/customer-api";
-import { formatCurrency } from "../../lib/format";
+import { Package } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { cookies } from "next/headers";
 
-function formatStatus(value: string) {
-  return value.toLowerCase().replace(/_/g, " ");
+function getApiBaseUrl() {
+  return process.env.API_BASE_URL ?? "http://localhost:3002/api/v1";
+}
+
+type Order = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  paymentStatus: string;
+  totalAmount: string;
+  currency: string;
+  createdAt: string;
+  items: Array<{ productName: string; quantity: number }>;
+};
+
+function statusVariant(status: string): "default" | "secondary" | "outline" | "destructive" {
+  switch (status) {
+    case "COMPLETED": return "default";
+    case "PROCESSING":
+    case "PAID": return "secondary";
+    case "CANCELLED": return "destructive";
+    default: return "outline";
+  }
 }
 
 export default async function OrdersPage() {
-  const { orders, isAuthenticated } = await getCustomerOrders();
+  const cookieStore = await cookies();
+  const token = cookieStore.get("customer_access_token")?.value;
+
+  let orders: Order[] = [];
+
+  if (token) {
+    try {
+      const response = await fetch(`${getApiBaseUrl()}/orders`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (response.ok) {
+        orders = (await response.json()) as Order[];
+      }
+    } catch {
+      // silent
+    }
+  }
 
   return (
-    <main className="storefront-shell">
-      <section className="section-stack">
-        <div className="section-header">
-          <div>
-            <p className="eyebrow">Orders</p>
-            <h1>Purchase History</h1>
-            <p className="lead section-lead">
-              Review the backend orders created from checkout and follow payment
-              progress before the full post-purchase experience is added.
-            </p>
-          </div>
-          <Link className="secondary-link" href="/products">
-            Continue shopping
-          </Link>
-        </div>
+    <div className="py-12 px-6">
+      <div className="mx-auto max-w-3xl">
+        <p className="text-accent text-xs tracking-[0.3em] uppercase mb-2">Your Account</p>
+        <h1 className="font-serif text-3xl font-bold mb-8">Order History</h1>
 
-        {!isAuthenticated ? (
-          <section className="panel-card empty-state">
-            <h2>Sign in to view your orders</h2>
-            <p>Your order history is tied to the customer session.</p>
-            <Link className="cta-button link-button" href="/checkout">
-              Sign in or create account
-            </Link>
-          </section>
+        {!token ? (
+          <div className="text-center py-16">
+            <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">Please sign in to view your orders.</p>
+            <Link href="/auth/login" className="text-accent hover:underline mt-2 inline-block">Sign In</Link>
+          </div>
         ) : orders.length === 0 ? (
-          <section className="panel-card empty-state">
-            <h2>No orders yet</h2>
-            <p>Your completed checkout flow will show up here.</p>
-            <Link className="cta-button link-button" href="/products">
-              Browse products
-            </Link>
-          </section>
+          <div className="text-center py-16">
+            <Package className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <p className="text-muted-foreground">No orders yet.</p>
+            <Link href="/products" className="text-accent hover:underline mt-2 inline-block">Start shopping</Link>
+          </div>
         ) : (
-          <section className="panel-card">
-            <div className="order-list">
-              {orders.map((order) => (
-                <article className="order-card" key={order.id}>
-                  <div>
-                    <p className="product-category">{order.orderNumber}</p>
-                    <h2>{formatCurrency(order.totalAmount, order.currency)}</h2>
-                    <p className="data-note">
-                      {order.items.length} items • Order {formatStatus(order.status)} •
-                      Payment {formatStatus(order.paymentStatus)}
-                    </p>
-                  </div>
-                  <Link className="cta-button link-button" href={`/orders/${order.id}`}>
-                    View order
-                  </Link>
-                </article>
-              ))}
-            </div>
-          </section>
+          <div className="space-y-4">
+            {orders.map((order) => (
+              <Link
+                key={order.id}
+                href={`/orders/${order.id}`}
+                className="block border border-border rounded-lg p-6 hover:bg-secondary/50 transition-colors"
+              >
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-medium">#{order.orderNumber}</span>
+                  <Badge variant={statusVariant(order.status)}>{order.status}</Badge>
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  {order.items.map((i) => i.productName).join(", ")}
+                </p>
+                <div className="flex items-center justify-between mt-3">
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(order.createdAt).toLocaleDateString()}
+                  </span>
+                  <span className="font-semibold">
+                    {new Intl.NumberFormat("en-IN", { style: "currency", currency: order.currency }).format(Number(order.totalAmount))}
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         )}
-      </section>
-    </main>
+      </div>
+    </div>
   );
 }
